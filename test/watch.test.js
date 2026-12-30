@@ -37,6 +37,32 @@ test('a longer time chosen during a silence clears it, and it alarms again at th
   assert.deepStrictEqual(kinds(w8.tick(w, T0 + 240 * MIN, 240 * MIN)), ['silence']);
 });
 
+test('resumed follows a silence alarm also when a longer time was chosen in between', () => {
+  const w = w8.createWatch(T0);
+  w8.tick(w, T0 + 60 * MIN, 60 * MIN);
+  w8.tick(w, T0 + 61 * MIN, 240 * MIN);
+  assert.deepStrictEqual(kinds(w8.notePacket(w, T0 + 70 * MIN, 'accepted')), ['resumed']);
+  assert.deepStrictEqual(w8.notePacket(w, T0 + 71 * MIN, 'accepted'), [], 'once');
+});
+
+test('the wait goes on over a restart, with 30 minutes of grace', () => {
+  const w = w8.createWatch(T0, T0 - 20 * 60 * MIN);
+  assert.deepStrictEqual(w8.tick(w, T0 + 239 * MIN, 1440 * MIN), []);
+  const alarms = w8.tick(w, T0 + 240 * MIN, 1440 * MIN);
+  assert.deepStrictEqual(kinds(alarms), ['silence']);
+  assert.strictEqual(alarms[0].data.minutes, 1440);
+  const off = w8.createWatch(T0, T0 - 10 * 60 * MIN); // the Homey was off for ten hours
+  assert.deepStrictEqual(w8.tick(off, T0 + 29 * MIN, 60 * MIN), []);
+  assert.deepStrictEqual(kinds(w8.tick(off, T0 + 30 * MIN, 60 * MIN)), ['silence']);
+});
+
+test('a stored last packet time is only used when it makes sense', () => {
+  assert.strictEqual(w8.storedLastPacket({ v: 2, lastPacket: T0 - 5 }, T0), T0 - 5);
+  for (const bad of [null, undefined, 'x', {}, { lastPacket: null }, { lastPacket: T0 + 1 }, { lastPacket: -1 }, { lastPacket: '5' }, { lastPacket: NaN }]) {
+    assert.strictEqual(w8.storedLastPacket(bad, T0), null);
+  }
+});
+
 test('rejected packets do not count as signs of life', () => {
   const w = w8.createWatch(T0);
   w8.notePacket(w, T0 + 10 * MIN, 'foreign');

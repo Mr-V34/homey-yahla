@@ -84,7 +84,8 @@ class YahlaApp extends Homey.App {
     this.trigger = this.homey.flow.getTriggerCard('unknown_device');
     this.alarmTrigger = this.homey.flow.getTriggerCard('system_alarm');
     this.reportTrigger = this.homey.flow.getTriggerCard('daily_report');
-    this.watch = watch.createWatch(Date.now());
+    // The wait for logs goes on over a restart.
+    this.watch = watch.createWatch(Date.now(), watch.storedLastPacket(s.get(KEYS.stats), Date.now()));
     this.initReportDate();
     this.pendingAlarms.forEach((a) => this.sendAlarm(a));
     this.pendingAlarms = [];
@@ -261,12 +262,16 @@ class YahlaApp extends Homey.App {
   everyMinute() {
     try {
       if (!this.socket) this.openSocket();
-      watch.tick(this.watch, Date.now(), this.config.silenceMinutes * 60 * 1000).forEach((a) => this.sendAlarm(a));
+      this.checkSilence();
       this.maybeReport();
     } catch (err) {
       this.error(`minute check failed: ${err.message}`);
     }
     this.save();
+  }
+
+  checkSilence() {
+    watch.tick(this.watch, Date.now(), this.config.silenceMinutes * 60 * 1000).forEach((a) => this.sendAlarm(a));
   }
 
   localNow() {
@@ -332,7 +337,9 @@ class YahlaApp extends Homey.App {
         const counts = this.statusCounts();
         const sig = Object.values(counts).join(',');
         if (sig !== this.lastStatsSig) {
-          this.homey.settings.set(KEYS.stats, { v: 1, ...counts, at: new Date().toISOString() });
+          this.homey.settings.set(KEYS.stats, {
+            v: 2, ...counts, lastPacket: this.watch.lastPacket, at: new Date().toISOString(),
+          });
           this.lastStatsSig = sig;
         }
         this.lastSlowSave = now;
@@ -399,10 +406,10 @@ class YahlaApp extends Homey.App {
       lockedUntil: this.pinGuard.lockedUntil || 0,
       triesLeft: pin.MAX_FAILS - (this.pinGuard.fails || 0),
       silent: this.watch.silent,
-      silenceMinutes: this.config.silenceMinutes,
       lastPacket: this.watch.lastPacket,
       unlocked: this.allowed((body || {}).token),
     };
+    if (status.silent) status.silenceMinutes = this.config.silenceMinutes; // for the warning text
     if (!status.unlocked) return status;
     status.senders = [...this.rx.senders.entries()].map(([ip, x]) => ({
       ip, count: x.count, last: x.last, allowed: x.allowed,
@@ -475,10 +482,18 @@ class YahlaApp extends Homey.App {
       if (!this.allowed(token)) return { ok: false, code: 'needUnlock' };
       const clean = checkConfig(config);
       if (!clean) return { ok: false, code: 'invalid' };
+      const before = this.config.silenceMinutes;
       this.config = clean;
       this.writeGuarded(KEYS.config, this.config);
       this.log('settings changed');
-      this.notify('alert.configChanged', {}, 'debug');
+      if (clean.silenceMinutes > before) {
+        // A weaker alarm must never pass unseen.
+        const time = (m) => this.homey.__(`settings.silenceTime.${m}`);
+        this.notify('alert.silenceRaised', { from: time(before), to: time(clean.silenceMinutes) }, 'always');
+      } else {
+        this.notify('alert.configChanged', {}, 'debug');
+      }
+      this.checkSilence();
       return { ok: true, code: 'done' };
     });
   }

@@ -7,6 +7,7 @@
     "pinSet": "**YAHLA-PIN har satts.**",
     "pinChanged": "**YAHLA-PIN har ändrats.**",
     "configChanged": "YAHLA: inställningar sparade.",
+    "silenceRaised": "**YAHLA väntar nu längre innan den varnar för att inga loggar kommer**: __to__ i stället för __from__. Om du inte har ändrat detta, kontrollera vem som har åtkomst till din Homey.",
     "action": {
       "approve": "**Enhet godkänd** i YAHLA: **__mac__**",
       "ignore": "**Enhet ignoreras** i YAHLA: **__mac__**",

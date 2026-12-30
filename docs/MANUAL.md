@@ -49,6 +49,7 @@ are included. A device with a fixed IP address is seen through the Wi-Fi line on
 - **Daily report**: see below.
 - **Alarm when no logs come**: how long it may be quiet before YAHLA raises an alarm, from 30 minutes to
   24 hours (1 hour unless you change it). Choose a longer time in a small network where logs are rare.
+  A longer time is always noted in the timeline. The wait goes on over a restart of the app or the Homey.
 - **Alert level per network**: for example Silent for a guest network, where devices are listed but
   never alerted.
 
@@ -144,6 +145,7 @@ IP kommer med. En enhet med fast IP-adress syns bara via Wi-Fi-raden, utan namn 
 - **Dagsrapport**: se nedan.
 - **Larm när inga loggar kommer**: hur länge det får vara tyst innan YAHLA larmar, från 30 minuter till
   24 timmar (1 timme om du inte ändrar det). Välj en längre tid i ett litet nätverk där loggar är ovanliga.
+  En längre tid skrivs alltid i tidslinjen. Väntan fortsätter även om appen eller Homey startar om.
 - **Larmnivå per nät**: till exempel Tyst för ett gästnät, där enheter listas men aldrig larmar.
 
 ### Dagsrapport

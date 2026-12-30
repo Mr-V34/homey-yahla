@@ -89,7 +89,7 @@ tools/send-cef.js      sends a made-up test line (kept out of the build)
 | `config` | Config, see below | app.js `writeGuarded` | defaults |
 | `pin` | `{ v: 2, salt: 32 hex, hash: 64 hex, it: integer }` or `null` (v 1 = old scrypt record, still accepted) | app.js `writeGuarded` | no PIN: changes need no unlock |
 | `pinGuard` | `{ fails: number, lockedUntil: ms }` | app.js `writeGuarded` | `{ fails: 0, lockedUntil: 0 }` |
-| `stats` | `{ v: 1, ...counters, new, approved, ignored, at: ISO text }` | app.js `save` | nothing reads it; for support only |
+| `stats` | `{ v: 2, ...counters, new, approved, ignored, lastPacket: ms or null, at: ISO text }` (v 1 had no `lastPacket`) | app.js `save` | only `lastPacket` is read, at start; missing or invalid = silence counts from the start |
 | `report` | `{ v: 1, lastDate: "YYYY-MM-DD" or "" }` | app.js | first report comes the next time the report hour is reached |
 
 `devices`, `config`, `pin` and `pinGuard` are **guarded**: a write from outside the app is undone (section 4.9).
@@ -130,7 +130,7 @@ At most 500 devices (`MAX_DEVICES`). Store versions: 1 (no `i`, `w`, `h`), 2 (no
 | Name (on the app object) | What |
 |---|---|
 | `rx` | receiver: `counters` (`packets, oversize, rate, foreign, unknown, bad, skip, events, named`), per-minute rate, up to 10 seen senders, `last` outcome |
-| `watch` | `startedAt`, `lastPacket`, `silent`, flood buckets, alert times, last alarm per kind, `day` counters, `dayStart` (ms when the day counters were started) |
+| `watch` | `startedAt`, `lastPacket` (kept over a restart in `stats`), `silent`, `resumeDue` (a silence alarm waits for its `resumed`), flood buckets, alert times, last alarm per kind, `day` counters, `dayStart` (ms when the day counters were started) |
 | `held` | Map mac -> `{ alert, due }`, max 50 |
 | `sessions` | Map token -> last use, max 5, idle limit 15 min |
 | `guard` | what the app last wrote for each guarded key (JSON text) |
@@ -178,6 +178,7 @@ Every system alarm always fires the Flow trigger `system_alarm`, whatever the ti
 | `COOLDOWN_MS` | 24 h | lib/detector.js |
 | `HOLD_MS` / `MAX_HELD` | 10 s / 50 | lib/hold.js |
 | `SILENCE_CHOICES` | 30, 60, 120, 240, 720, 1440 (minutes) | lib/config.js |
+| `START_GRACE_MS` | 30 min | lib/watch.js |
 | `FLOOD_NEW` / `FLOOD_EVENTS` / `FLOOD_WINDOW_MS` | 10 / 100 / 10 min | lib/watch.js |
 | `ALERT_CAP` / `ALERT_WINDOW_MS` | 20 / 10 min | lib/watch.js |
 | `SYSTEM_COOLDOWN_MS` | 60 min | lib/watch.js |
@@ -199,7 +200,7 @@ hint lists them.
 
 | Route | App method | Body | Answer |
 |---|---|---|---|
-| `/status` | `getStatus` | `{ token }` | counts, lock state, `silent` and `silenceMinutes` always; `senders` and `config` only when unlocked |
+| `/status` | `getStatus` | `{ token }` | counts, lock state and `silent` always; `silenceMinutes` only when `silent`; `senders` and `config` only when unlocked |
 | `/devices` | `getDevices` | `{ token }` | `{ ok, devices }` or `{ ok: false, code: 'needUnlock' }` |
 | `/unlock` | `unlock` | `{ pin }` | `{ ok, code: 'unlocked', token }`, `{ ok, code: 'open' }` or a PIN failure |
 | `/pin` | `setPin` | `{ token, newPin }` | `{ ok, code: 'pinSaved', token }`, `needUnlock` or `invalid` |
@@ -272,12 +273,15 @@ code `'wrong'`, `'locked'` or `'noPin'`.
 
 ### 4.7 lib/watch.js
 
-- `createWatch(now)` -> state with `startedAt = now`, `dayStart = now`, empty day counters.
+- `storedLastPacket(stats, now)` -> `stats.lastPacket` when it is a whole number above 0 and not after `now`, else `null`.
+- `createWatch(now, lastPacket = null)` -> state with `startedAt = now`, `dayStart = now`, empty day counters.
 - `notePacket(w, now, outcome)`, `noteResult(w, now, result)`, `noteEvent(w, now, isNew)` -> array of alarms.
 - `allowDeviceAlert(w, now)` -> `{ allowed, alarms }` (cap 20 per 10 min).
 - `tick(w, now, silenceMs)` -> `[silence alarm]` once per silent period, else `[]`. `silenceMs` =
   `config.silenceMinutes` in ms. Under the limit `silent` becomes `false` without an alarm (the owner chose a
-  longer time during a silence).
+  longer time during a silence); `resumeDue` stays, so the next accepted packet still gives `resumed`. No alarm
+  in the first `START_GRACE_MS` after a start. Called every minute and by `setConfig` (app.js `checkSilence`).
+  `setConfig` notes a longer time with `alert.silenceRaised`, timeline level always.
 - `takeDay(w, now)` -> the day counters plus `since` (the old `dayStart`); then starts new counters with
   `dayStart = now`.
 - `localTime(now, timeZone)` -> `{ date: 'YYYY-MM-DD', hour }`. `formatLocal(ms, timeZone)` -> `'YYYY-MM-DD HH:MM'`
