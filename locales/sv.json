@@ -76,7 +76,7 @@
       "pinRemoved": "PIN borttagen. Alla som kan öppna sidan kan nu göra ändringar.",
       "saved": "Sparat."
     },
-    "warnSilent": "Inga loggar har kommit på 30 minuter eller mer.",
+    "warnSilent": "Inga loggar har kommit på __time__ eller mer.",
     "statusLast": "Senaste logg: __last__.",
     "unlockTitle": "Ange din PIN för att göra ändringar",
     "unlock": "Lås upp",
@@ -119,7 +119,17 @@
       "short": "Kort: en rad",
       "full": "Utförlig: enheter, larm och problem"
     },
-    "reportHour": "Klockslag"
+    "reportHour": "Klockslag",
+    "silenceTitle": "Larm när inga loggar kommer",
+    "silenceHelp": "Hur länge det får vara tyst innan YAHLA larmar. I ett litet nätverk är det normalt att det går lång tid mellan loggarna: välj en längre tid om du får larm fast allt är som det ska. En längre tid betyder också att det dröjer längre innan du får veta att loggarna har slutat komma.",
+    "silenceTime": {
+      "30": "30 minuter",
+      "60": "1 timme",
+      "120": "2 timmar",
+      "240": "4 timmar",
+      "720": "12 timmar",
+      "1440": "24 timmar"
+    }
   },
   "alarm": {
     "silence": "**YAHLA har inte fått några loggar på __minutes__ minuter.** Kontrollera loggavsändaren och nätverket. Inga enheter kontrolleras.",

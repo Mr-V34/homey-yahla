@@ -22,5 +22,9 @@
   "0.3.1": {
     "en": "Clearer description: YAHLA is built for UniFi.",
     "sv": "Tydligare beskrivning: YAHLA är byggd för UniFi."
+  },
+  "0.4.0": {
+    "en": "You can now choose how long it may be quiet before YAHLA warns that no logs are coming, from 30 minutes to 24 hours. The standard is now 1 hour instead of 30 minutes, which means fewer false alarms in small networks.",
+    "sv": "Du kan nu välja hur länge det får vara tyst innan YAHLA varnar för att inga loggar kommer, från 30 minuter till 24 timmar. Standard är nu 1 timme i stället för 30 minuter, vilket ger färre falsklarm i små nätverk."
   }
 }

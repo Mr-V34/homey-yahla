@@ -12,19 +12,36 @@ const kinds = (alarms) => alarms.map((a) => a.kind);
 
 test('silence alarms once after 30 min, and resumes with one note', () => {
   const w = w8.createWatch(T0);
-  assert.deepStrictEqual(w8.tick(w, T0 + 29 * MIN), []);
-  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 30 * MIN)), ['silence']);
-  assert.deepStrictEqual(w8.tick(w, T0 + 90 * MIN), [], 'not repeated');
+  assert.deepStrictEqual(w8.tick(w, T0 + 29 * MIN, 30 * MIN), []);
+  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 30 * MIN, 30 * MIN)), ['silence']);
+  assert.deepStrictEqual(w8.tick(w, T0 + 90 * MIN, 30 * MIN), [], 'not repeated');
   assert.deepStrictEqual(kinds(w8.notePacket(w, T0 + 91 * MIN, 'accepted')), ['resumed']);
-  assert.deepStrictEqual(w8.tick(w, T0 + 100 * MIN), []);
-  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 121 * MIN)), ['silence']);
+  assert.deepStrictEqual(w8.tick(w, T0 + 100 * MIN, 30 * MIN), []);
+  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 121 * MIN, 30 * MIN)), ['silence']);
+});
+
+test('the owner\'s time decides when silence alarms', () => {
+  const w = w8.createWatch(T0);
+  assert.deepStrictEqual(w8.tick(w, T0 + 59 * MIN, 60 * MIN), []);
+  const alarms = w8.tick(w, T0 + 60 * MIN, 60 * MIN);
+  assert.deepStrictEqual(kinds(alarms), ['silence']);
+  assert.strictEqual(alarms[0].data.minutes, 60);
+});
+
+test('a longer time chosen during a silence clears it, and it alarms again at the new time', () => {
+  const w = w8.createWatch(T0);
+  w8.tick(w, T0 + 60 * MIN, 60 * MIN);
+  assert.strictEqual(w.silent, true);
+  assert.deepStrictEqual(w8.tick(w, T0 + 61 * MIN, 240 * MIN), []);
+  assert.strictEqual(w.silent, false);
+  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 240 * MIN, 240 * MIN)), ['silence']);
 });
 
 test('rejected packets do not count as signs of life', () => {
   const w = w8.createWatch(T0);
   w8.notePacket(w, T0 + 10 * MIN, 'foreign');
   w8.notePacket(w, T0 + 20 * MIN, 'dropped');
-  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 30 * MIN)), ['silence']);
+  assert.deepStrictEqual(kinds(w8.tick(w, T0 + 30 * MIN, 30 * MIN)), ['silence']);
 });
 
 test('10 new devices in 10 minutes is a flood, once per hour', () => {

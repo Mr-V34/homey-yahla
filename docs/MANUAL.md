@@ -28,7 +28,7 @@ are included. A device with a fixed IP address is seen through the Wi-Fi line on
 ### The settings page
 
 - **Status** shows whether YAHLA is listening, how many packets and client events it has received,
-  and warnings, for example "no logs for 30 minutes".
+  and warnings, for example "no logs received for 1 hour or more".
 - **PIN.** A PIN is optional. In our tests Homey keeps guests and regular users away from this page's
   functions. A PIN adds a lock for everyone else who can manage apps on your Homey: the page then asks
   for it when opened and stays unlocked for 15 minutes after it was last used. Until then it shows counts
@@ -47,6 +47,8 @@ are included. A device with a fixed IP address is seen through the Wi-Fi line on
   floods, outside changes, a lost port, damaged data and a removed PIN always reach the timeline.
   Flows always get everything.
 - **Daily report**: see below.
+- **Alarm when no logs come**: how long it may be quiet before YAHLA raises an alarm, from 30 minutes to
+  24 hours (1 hour unless you change it). Choose a longer time in a small network where logs are rare.
 - **Alert level per network**: for example Silent for a guest network, where devices are listed but
   never alerted.
 
@@ -78,7 +80,7 @@ too.
 
 | Alarm | What it means |
 | --- | --- |
-| No logs for 30 minutes | The log sender, the network or the setting on the router has changed |
+| No logs for the time you chose (1 hour by default) | The log sender, the network or the setting on the router has changed |
 | Flood | 10 new devices or 100 client events in 10 minutes, or more than 20 device alerts in 10 minutes |
 | Forged or unreadable client event | A device may be trying to hide behind another identity (Extended and Debug) |
 | Unknown format | A log line YAHLA does not understand (Debug level) |
@@ -122,7 +124,7 @@ IP kommer med. En enhet med fast IP-adress syns bara via Wi-Fi-raden, utan namn 
 ### Inställningssidan
 
 - **Status** visar om YAHLA lyssnar, hur många paket och klienthändelser som har kommit, och
-  varningar, till exempel "inga loggar på 30 minuter".
+  varningar, till exempel "inga loggar har kommit på 1 timme eller mer".
 - **PIN.** En PIN är frivillig. I våra tester släpper Homey inte in gäster och vanliga användare till
   sidans funktioner. En PIN lägger till ett lås för alla andra som kan hantera appar i din Homey: sidan
   frågar då efter den när den öppnas och är sedan upplåst i 15 minuter efter att den senast användes.
@@ -140,6 +142,8 @@ IP kommer med. En enhet med fast IP-adress syns bara via Wi-Fi-raden, utan namn 
   igen"). Larm för tystnad, översvämning, ändringar utifrån, förlorad port, skadad data och borttagen
   PIN kommer alltid i tidslinjen. Flöden får alltid allt.
 - **Dagsrapport**: se nedan.
+- **Larm när inga loggar kommer**: hur länge det får vara tyst innan YAHLA larmar, från 30 minuter till
+  24 timmar (1 timme om du inte ändrar det). Välj en längre tid i ett litet nätverk där loggar är ovanliga.
 - **Larmnivå per nät**: till exempel Tyst för ett gästnät, där enheter listas men aldrig larmar.
 
 ### Dagsrapport
@@ -170,7 +174,7 @@ klockslaget ska kontrollen flyttas med.
 
 | Larm | Vad det betyder |
 | --- | --- |
-| Inga loggar på 30 minuter | Loggavsändaren, nätverket eller inställningen i routern har ändrats |
+| Inga loggar under tiden du valt (1 timme som standard) | Loggavsändaren, nätverket eller inställningen i routern har ändrats |
 | Översvämning | 10 nya enheter eller 100 klienthändelser på 10 minuter, eller fler än 20 enhetslarm på 10 minuter |
 | Förfalskad eller oläslig klienthändelse | En enhet kan försöka gömma sig bakom en annan identitet (Utökad och Felsökning) |
 | Okänt format | En loggrad som YAHLA inte förstår (nivån Felsökning) |

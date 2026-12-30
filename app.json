@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.v34.yahla",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -160,8 +160,8 @@
               "sv": "Meddelande"
             },
             "example": {
-              "en": "No logs for 30 minutes",
-              "sv": "Inga loggar på 30 minuter"
+              "en": "No logs for 60 minutes",
+              "sv": "Inga loggar på 60 minuter"
             }
           }
         ]

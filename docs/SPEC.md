@@ -1,6 +1,6 @@
 # YAHLA Network Guard: system spec
 
-Blueprint of the app `com.v34.yahla` as it is after version 0.3.0. Written 2026-11-15 from the real code. B.Frank.
+Blueprint of the app `com.v34.yahla` as it is after version 0.4.0. Written 2026-11-15 from the real code, updated 2026-12-30. B.Frank.
 
 **Who reads this:** whoever writes the code. Names here are exact: copy them, never retype from memory. If
 something you need is missing or unclear, stop and ask. Do not guess.
@@ -109,20 +109,21 @@ tools/send-cef.js      sends a made-up test line (kept out of the build)
 
 At most 500 devices (`MAX_DEVICES`). Store versions: 1 (no `i`, `w`, `h`), 2 (no `h`), 3 (current).
 
-**Config** (version 3):
+**Config** (version 4):
 
 | Field | Type | Rule | Default |
 |---|---|---|---|
-| `v` | number | `3` | 3 |
+| `v` | number | `4` | 4 |
 | `senders` | array of IPv4 text | max 5, no duplicates; empty = accept every sender | `[]` |
 | `severity` | `{ "<network key>": level }` | max 32 keys; key matches `KEY_RE`; level in `LEVELS` | `{}` |
 | `defaultSeverity` | level | in `LEVELS`, never `'NONE'` | `'HIGH'` |
 | `logLevel` | `'minimum'` \| `'extended'` \| `'debug'` | | `'extended'` |
 | `report` | `'off'` \| `'short'` \| `'full'` | what the daily report writes to the timeline | `'short'` |
 | `reportHour` | integer 0-23 | local hour (Homey's time zone) of the daily report | `7` |
+| `silenceMinutes` | number | in `SILENCE_CHOICES`; silence alarm after this many minutes without an accepted packet | `60` |
 
 `LEVELS = ['NONE', 'INFO', 'WARNING', 'HIGH', 'CRITICAL']`. Config versions: 1 (no `logLevel`), 2 (no `report`,
-`reportHour`), 3 (current). Migration fills the defaults above.
+`reportHour`), 3 (no `silenceMinutes`; the limit was fixed at 30 min), 4 (current). Migration fills the defaults above.
 
 ### 3.2 State in memory only (lost at restart)
 
@@ -176,7 +177,7 @@ Every system alarm always fires the Flow trigger `system_alarm`, whatever the ti
 | `MAX_DEVICES` | 500 | lib/registry.js |
 | `COOLDOWN_MS` | 24 h | lib/detector.js |
 | `HOLD_MS` / `MAX_HELD` | 10 s / 50 | lib/hold.js |
-| `SILENCE_MS` | 30 min | lib/watch.js |
+| `SILENCE_CHOICES` | 30, 60, 120, 240, 720, 1440 (minutes) | lib/config.js |
 | `FLOOD_NEW` / `FLOOD_EVENTS` / `FLOOD_WINDOW_MS` | 10 / 100 / 10 min | lib/watch.js |
 | `ALERT_CAP` / `ALERT_WINDOW_MS` | 20 / 10 min | lib/watch.js |
 | `SYSTEM_COOLDOWN_MS` | 60 min | lib/watch.js |
@@ -198,7 +199,7 @@ hint lists them.
 
 | Route | App method | Body | Answer |
 |---|---|---|---|
-| `/status` | `getStatus` | `{ token }` | counts and lock state always; `senders` and `config` only when unlocked |
+| `/status` | `getStatus` | `{ token }` | counts, lock state, `silent` and `silenceMinutes` always; `senders` and `config` only when unlocked |
 | `/devices` | `getDevices` | `{ token }` | `{ ok, devices }` or `{ ok: false, code: 'needUnlock' }` |
 | `/unlock` | `unlock` | `{ pin }` | `{ ok, code: 'unlocked', token }`, `{ ok, code: 'open' }` or a PIN failure |
 | `/pin` | `setPin` | `{ token, newPin }` | `{ ok, code: 'pinSaved', token }`, `needUnlock` or `invalid` |
@@ -274,7 +275,9 @@ code `'wrong'`, `'locked'` or `'noPin'`.
 - `createWatch(now)` -> state with `startedAt = now`, `dayStart = now`, empty day counters.
 - `notePacket(w, now, outcome)`, `noteResult(w, now, result)`, `noteEvent(w, now, isNew)` -> array of alarms.
 - `allowDeviceAlert(w, now)` -> `{ allowed, alarms }` (cap 20 per 10 min).
-- `tick(w, now)` -> `[silence alarm]` once per silent period, else `[]`.
+- `tick(w, now, silenceMs)` -> `[silence alarm]` once per silent period, else `[]`. `silenceMs` =
+  `config.silenceMinutes` in ms. Under the limit `silent` becomes `false` without an alarm (the owner chose a
+  longer time during a silence).
 - `takeDay(w, now)` -> the day counters plus `since` (the old `dayStart`); then starts new counters with
   `dayStart = now`.
 - `localTime(now, timeZone)` -> `{ date: 'YYYY-MM-DD', hour }`. `formatLocal(ms, timeZone)` -> `'YYYY-MM-DD HH:MM'`

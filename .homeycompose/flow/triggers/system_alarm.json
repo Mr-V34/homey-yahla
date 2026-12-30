@@ -11,6 +11,6 @@
   "tokens": [
     { "name": "kind", "type": "string", "title": { "en": "Kind", "sv": "Typ" }, "example": { "en": "silence", "sv": "silence" } },
     { "name": "severity", "type": "string", "title": { "en": "Severity", "sv": "Allvarlighet" }, "example": { "en": "HIGH", "sv": "HIGH" } },
-    { "name": "message", "type": "string", "title": { "en": "Message", "sv": "Meddelande" }, "example": { "en": "No logs for 30 minutes", "sv": "Inga loggar på 30 minuter" } }
+    { "name": "message", "type": "string", "title": { "en": "Message", "sv": "Meddelande" }, "example": { "en": "No logs for 60 minutes", "sv": "Inga loggar på 60 minuter" } }
   ]
 }

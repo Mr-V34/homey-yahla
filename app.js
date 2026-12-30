@@ -261,7 +261,7 @@ class YahlaApp extends Homey.App {
   everyMinute() {
     try {
       if (!this.socket) this.openSocket();
-      watch.tick(this.watch, Date.now()).forEach((a) => this.sendAlarm(a));
+      watch.tick(this.watch, Date.now(), this.config.silenceMinutes * 60 * 1000).forEach((a) => this.sendAlarm(a));
       this.maybeReport();
     } catch (err) {
       this.error(`minute check failed: ${err.message}`);
@@ -399,6 +399,7 @@ class YahlaApp extends Homey.App {
       lockedUntil: this.pinGuard.lockedUntil || 0,
       triesLeft: pin.MAX_FAILS - (this.pinGuard.fails || 0),
       silent: this.watch.silent,
+      silenceMinutes: this.config.silenceMinutes,
       lastPacket: this.watch.lastPacket,
       unlocked: this.allowed((body || {}).token),
     };

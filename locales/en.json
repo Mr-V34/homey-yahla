@@ -76,7 +76,7 @@
       "pinRemoved": "PIN removed. Anyone who can open this page can now make changes.",
       "saved": "Saved."
     },
-    "warnSilent": "No logs received for 30 minutes or more.",
+    "warnSilent": "No logs received for __time__ or more.",
     "statusLast": "Last log: __last__.",
     "unlockTitle": "Enter your PIN to make changes",
     "unlock": "Unlock",
@@ -119,7 +119,17 @@
       "short": "Short: one line",
       "full": "Detailed: devices, alerts and problems"
     },
-    "reportHour": "Time of day"
+    "reportHour": "Time of day",
+    "silenceTitle": "Alarm when no logs come",
+    "silenceHelp": "How long it may be quiet before YAHLA raises an alarm. In a small network it is normal that a long time passes between logs: choose a longer time if you get alarms although all is well. A longer time also means it takes longer before you know that the logs have stopped.",
+    "silenceTime": {
+      "30": "30 minutes",
+      "60": "1 hour",
+      "120": "2 hours",
+      "240": "4 hours",
+      "720": "12 hours",
+      "1440": "24 hours"
+    }
   },
   "alarm": {
     "silence": "**YAHLA has received no logs for __minutes__ minutes.** Check the log sender and the network. Devices are not being checked.",

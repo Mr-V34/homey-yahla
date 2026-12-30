@@ -100,6 +100,19 @@
     </fieldset>
 
     <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend" data-i18n="settings.silenceTitle"></legend>
+      <p class="muted" data-i18n="settings.silenceHelp"></p>
+      <select class="homey-form-select" id="silenceMinutes">
+        <option value="30"></option>
+        <option value="60"></option>
+        <option value="120"></option>
+        <option value="240"></option>
+        <option value="720"></option>
+        <option value="1440"></option>
+      </select>
+    </fieldset>
+
+    <fieldset class="homey-form-fieldset">
       <legend class="homey-form-legend" data-i18n="settings.networks"></legend>
       <p class="muted" data-i18n="settings.networksHelp"></p>
       <div id="networkList"></div>
@@ -270,6 +283,7 @@
         $('logLevel').value = config.logLevel;
         $('reportMode').value = config.report;
         $('reportHour').value = String(config.reportHour);
+        $('silenceMinutes').value = String(config.silenceMinutes);
         formLoaded = true;
       }
 
@@ -305,7 +319,7 @@
         }) + ' ' + t('statusLast', { last: when(s.lastPacket) });
         var w = [];
         if (!s.listening) w.push(t('warnNotListening'));
-        if (s.silent) w.push(t('warnSilent'));
+        if (s.silent) w.push(t('warnSilent', { time: t('silenceTime.' + s.silenceMinutes) }));
         if (s.locked) w.push(t('code.locked', { until: when(s.lockedUntil) }));
         if (s.unlocked && !config.senders.length) w.push(t('warnNoSenders'));
         $('warnings').textContent = w.join(' ');
@@ -351,6 +365,7 @@
           logLevel: $('logLevel').value,
           report: $('reportMode').value,
           reportHour: Number($('reportHour').value),
+          silenceMinutes: Number($('silenceMinutes').value),
         };
         Homey.api('POST', '/config', { token: token, config: next }, function (err, r) {
           show(err, r);
@@ -398,6 +413,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-src]'), function (n) { n.textContent = t('sources.' + n.getAttribute('data-src')); });
       Array.prototype.forEach.call($('logLevel').options, function (o) { o.textContent = t('log.' + o.value); });
       Array.prototype.forEach.call($('reportMode').options, function (o) { o.textContent = t('reportMode.' + o.value); });
+      Array.prototype.forEach.call($('silenceMinutes').options, function (o) { o.textContent = t('silenceTime.' + o.value); });
       for (var h = 0; h < 24; h += 1) {
         var ho = el('option', (h < 10 ? '0' : '') + h + ':00');
         ho.value = String(h);
